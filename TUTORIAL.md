@@ -25,18 +25,24 @@ The game places objects using coordinates. Those coordinates must match the area
 
 ### What to implement
 
-In `MainActivity`, wait until `frmView` has been measured, read its dimensions, construct `CustomView`, and add it to the frame. One simple approach is posting work to the view's message queue:
+The starter's `MainActivity.java` currently has only a `TODO Stage 1` inside `onCreate()`; neither approach below is implemented yet. In the finished reference project, the Activity does this from `onWindowFocusChanged()`: when the window has focus and the game view has not been created, it reads the already-laid-out `frmView` dimensions, constructs the custom view, and adds it. To follow that existing project pattern, implement:
 
 ```java
-frmView.post(() -> {
-    float width = frmView.getWidth();
-    float height = frmView.getHeight();
-    gameView = new CustomView(this, width, height);
-    frmView.addView(gameView);
-});
+@Override
+public void onWindowFocusChanged(boolean hasFocus) {
+    super.onWindowFocusChanged(hasFocus);
+    if (gameView == null && hasFocus) {
+        float width = frmView.getWidth();
+        float height = frmView.getHeight();
+        gameView = new CustomView(this, width, height);
+        frmView.addView(gameView);
+    }
+}
 ```
 
-Pass those values to the `Game` constructor from `CustomView`. Use the game area dimensions, not the physical device dimensions: the game must fit the view that actually hosts it. If the view can resize later, plan to handle a new size too.
+The `gameView == null` check prevents adding another game view if Android calls this method again when focus changes. The reference source calls the field `cv`; the starter calls it `gameView`.
+
+Posting a runnable with `frmView.post(...)` is an alternative way to defer setup until after the current UI work; it is not code already in either project. If you choose that approach, ensure it runs after measurement and guard against creating the game view more than once. Whichever approach you use, pass the measured dimensions to the `Game` constructor from `CustomView`. Use the game area dimensions, not the physical device dimensions: the game must fit the view that actually hosts it. If the view can resize later, plan to handle a new size too.
 
 **Checkpoint:** Log the measured width and height. Confirm neither is zero and that adding `CustomView` fills `frmView`.
 
