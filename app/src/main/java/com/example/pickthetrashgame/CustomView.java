@@ -32,6 +32,6 @@ public class CustomView extends SurfaceView implements Runnable {
     }
 
     public void newGame() {
-        // TODO Stage 5: reset state and start the render loop safely.
+        // TODO Stage 5: reset game state; the surface callbacks own the render thread.
     }
 }
